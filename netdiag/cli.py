@@ -34,7 +34,13 @@ def render_text(report) -> str:
 
 
 def main(argv=None) -> int:
-    p = argparse.ArgumentParser(prog="netdiag", description="Diagnose connectivity to a host or URL.")
+    argv = sys.argv[1:] if argv is None else list(argv)
+    if argv and argv[0] == "proxy":
+        from . import proxy_cli  # imported lazily: the proxy mode is optional
+        return proxy_cli.main(argv[1:])
+
+    p = argparse.ArgumentParser(prog="netdiag", description="Diagnose connectivity to a host or URL. "
+                                "Use 'netdiag proxy --help' to test proxies.")
     p.add_argument("target", help="hostname, host:port or URL")
     p.add_argument("--ports", type=parse_ports, help="comma-separated ports to test (default: the target's port)")
     p.add_argument("--timeout", type=float, default=3.0, help="per-check timeout in seconds")
